@@ -1,35 +1,36 @@
-import { FaMapMarkedAlt } from "react-icons/fa";
+import PropTypes from 'prop-types';
+import { FaMapMarkedAlt } from 'react-icons/fa';
 
-const LoadingSpinner = ({ text = "데이터를 불러오는 중...", minHeight = 140 }) => {
-  return (
-    <div
-      className="d-flex flex-column justify-content-center align-items-center"
-      style={{ minHeight }}
-    >
-      <div className="mb-3" style={{ position: "relative", width: 100, height: 100 }}>
-        <FaMapMarkedAlt
-          size={70}
-          color="#6cb4f8"
-          style={{ filter: "drop-shadow(0 4px 12px #aee7ff77)" }}
-        />
-        <div
-          className="spinner-border"
-          style={{
-            position: "absolute",
-            top: -10,
-            left: -15,
-            width: 100,
-            height: 100,
-            borderWidth: "6px",
-            opacity: 0.5,
-            color: "#6cb4f8",
-          }}
-          role="status"
-        />
+/**
+ * 데이터를 불러오는 동안 보여 주는 로딩 표시.
+ * - size="md": 지도 아이콘 + 회전 링 (페이지·카드 영역)
+ * - size="sm": 작은 링 + 한 줄 문구 (표 셀·모달 안)
+ * minHeight는 자리 높이를 미리 잡아 로드 전후로 화면이 덜컹이지 않게 하는 런타임 값이라 인라인으로 둔다
+ */
+const LoadingSpinner = ({ text = '데이터를 불러오는 중...', minHeight = 140, size = 'md' }) => {
+  if (size === 'sm') {
+    return (
+      <div className="loading-spinner loading-spinner-sm" role="status" aria-live="polite">
+        <span className="loading-spinner-ring" aria-hidden="true" />
+        <span className="loading-spinner-text">{text}</span>
       </div>
-      <div className="mt-2 fs-5 text-secondary">{text}</div>
+    );
+  }
+  return (
+    <div className="loading-spinner" style={{ minHeight }} role="status" aria-live="polite">
+      <div className="loading-spinner-visual" aria-hidden="true">
+        <span className="loading-spinner-ring" />
+        <FaMapMarkedAlt className="loading-spinner-icon" />
+      </div>
+      <p className="loading-spinner-text">{text}</p>
     </div>
   );
+};
+
+LoadingSpinner.propTypes = {
+  text: PropTypes.string,
+  minHeight: PropTypes.number,
+  size: PropTypes.oneOf(['sm', 'md']),
 };
 
 export default LoadingSpinner;
