@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { getActiveFormatRuleFields } from '../../../api/log/formatApi';
 import { createFilterRule } from '../../../api/log/filterApi';
+import { toastError } from '../../../utils/errorMessage';
 
 const operatorOptions = ['>', '<', '>=', '<=', '==', '!=', 'Equals'];
 
@@ -131,8 +132,8 @@ const ConditionBuilder = ({ onClose, processId }) => {
             await createFilterRule(processId, { name, conditions, isActive: active });
             toast.success('필터 추가 성공');
             onClose();
-        } catch {
-            toast.error('에러가 발생했습니다.');
+        } catch (err) {
+            toastError(err, '필터를 추가하지 못했어요.');
         }
     };
 

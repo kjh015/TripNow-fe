@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { checkNickname, checkLoginId, checkEmail, signUp } from '../api/memberApi';
 import { trackSignupComplete } from '../analytics/events';
+import { getErrorMessage } from '../utils/errorMessage';
 
 const passwordPattern = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*()_+~\-=\[\]{};':"\\|,.<>\/?]).{8,}$/;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -113,7 +114,7 @@ const useSignUpForm = () => {
             navigate("/");
         } catch (error) {
             const msg = error.response?.data;
-            setAlert({ show: true, message: msg?.message || "에러가 발생했습니다.", type: "danger" });
+            setAlert({ show: true, message: getErrorMessage(error, "회원가입에 실패했어요."), type: "danger" });
             if (msg?.field && inputRefs[msg.field]) {
                 inputRefs[msg.field].current.focus();
             }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getMyProfile, updateMyProfile } from '../../api/memberApi';
+import { getErrorMessage } from '../../utils/errorMessage';
 
 const SignUpdatePage = () => {
     const [formData, setFormData] = useState({
@@ -17,8 +18,8 @@ const SignUpdatePage = () => {
         try {
             const { data } = await getMyProfile();
             setFormData(data.result);
-        } catch {
-            setAlert({ show: true, message: "회원 정보 조회 실패", type: "danger" });
+        } catch (error) {
+            setAlert({ show: true, message: getErrorMessage(error, "회원 정보를 불러오지 못했어요."), type: "danger" });
         }
     };
 
@@ -42,8 +43,7 @@ const SignUpdatePage = () => {
                 navigate("/");
             }, 500);
         } catch (error) {
-            const msg = error.response?.data;
-            setAlert({ show: true, message: msg?.message || "에러가 발생했습니다.", type: "danger" });
+            setAlert({ show: true, message: getErrorMessage(error, "회원 정보를 수정하지 못했어요."), type: "danger" });
         }
     };
 

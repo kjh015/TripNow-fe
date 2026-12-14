@@ -5,6 +5,7 @@ import { checkNickname, getMyProfile, updateMyProfile } from '../api/memberApi';
 import { isAdmin } from '../utils/tokenUtils';
 import { setLoggedInUserAttributes } from '../analytics/analytics';
 import { trackSignupComplete } from '../analytics/events';
+import { getErrorMessage } from '../utils/errorMessage';
 
 /**
  * 소셜 로그인 추가 정보 입력 폼 훅 (SocialProfilePage 전용).
@@ -104,8 +105,7 @@ const useSocialProfileForm = () => {
             toast.success(`${formData.nickname}님 환영합니다.`);
             navigate("/");
         } catch (error) {
-            const msg = error.response?.data;
-            setAlert({ show: true, message: msg?.message || "에러가 발생했습니다.", type: "danger" });
+            setAlert({ show: true, message: getErrorMessage(error, "추가 정보를 저장하지 못했어요."), type: "danger" });
         }
         setIsSubmitting(false);
     };

@@ -3,6 +3,7 @@ import { toast } from 'react-toastify';
 import { getFilterRule, updateFilterRule, deleteFilterRule } from '../../../api/log/filterApi';
 import { getActiveFormatRuleFields } from '../../../api/log/formatApi';
 import { toApiConditions } from './ConditionBuilder';
+import { toastError } from '../../../utils/errorMessage';
 
 const operatorOptions = ['>', '<', '>=', '<=', '==', '!=', 'Equals'];
 
@@ -19,8 +20,8 @@ const DetailFilter = ({ onClose, processId, filterId }) => {
             setTokens(result.conditions);
             setName(result.name);
             setActive(result.isActive);
-        } catch {
-            toast.error('필터 정보를 불러오지 못했습니다.');
+        } catch (err) {
+            toastError(err, '필터 정보를 불러오지 못했어요.');
         }
     };
 
@@ -38,8 +39,8 @@ const DetailFilter = ({ onClose, processId, filterId }) => {
             await deleteFilterRule(filterId);
             toast.success('필터가 삭제되었습니다.');
             onClose();
-        } catch {
-            toast.error('필터 삭제에 실패했습니다.');
+        } catch (err) {
+            toastError(err, '필터를 삭제하지 못했어요.');
         }
     };
 
@@ -154,8 +155,8 @@ const DetailFilter = ({ onClose, processId, filterId }) => {
             await updateFilterRule(filterId, { name, conditions, isActive: active });
             toast.success('저장되었습니다.');
             onClose();
-        } catch {
-            toast.error('에러가 발생했습니다.');
+        } catch (err) {
+            toastError(err, '필터를 수정하지 못했어요.');
         }
     };
 

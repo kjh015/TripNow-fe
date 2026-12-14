@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { changePassword } from '../../api/memberApi';
+import { getErrorMessage } from '../../utils/errorMessage';
 
 // 비밀번호 보안 패턴 (8자 이상, 영문/숫자/특수문자)
 const passwordPattern = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).{8,}$/;
@@ -56,8 +57,7 @@ const PasswordChangePage = () => {
             setAlert({ show: true, message: '비밀번호가 변경되었습니다.', type: 'success' });
             setTimeout(() => navigate('/'), 1300);
         } catch (error) {
-            const msg = error.response?.data;
-            setAlert({ show: true, message: msg?.message || '서버 오류가 발생했습니다.', type: 'danger' });
+            setAlert({ show: true, message: getErrorMessage(error, '비밀번호를 변경하지 못했어요.'), type: 'danger' });
         }
     };
 

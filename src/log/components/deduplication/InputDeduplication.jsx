@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { toast } from 'react-toastify';
 import DeduplicationRow from './DeduplicationRow';
 import { createDedupRule } from '../../../api/log/deduplicationApi';
+import { toastError } from '../../../utils/errorMessage';
 
 const initialRow = {
     conditions: [{ field: '', value: '', matchType: 'Exact' }],
@@ -44,8 +45,8 @@ const InputDeduplication = ({ processId, onClose }) => {
             await createDedupRule(processId, { name, isActive: active, rules: toApiRules(rows) });
             toast.success('중복 제거가 추가되었습니다.');
             onClose();
-        } catch {
-            toast.error('에러 발생');
+        } catch (err) {
+            toastError(err, '중복 제거 규칙을 추가하지 못했어요.');
         }
     };
 
