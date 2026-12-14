@@ -3,6 +3,9 @@ import React, { useEffect, useState } from "react";
 import { getMyPosts } from '../../api/postSearchApi';
 
 import LoadingSpinner from "../../components/LoadingSpinner";
+import ErrorState from "../../components/state/ErrorState";
+import EmptyState from "../../components/state/EmptyState";
+import StateViewLink from "../../components/state/StateViewLink";
 import useAlert from "../../hooks/useAlert";
 import PostListCard from "../components/PostListCard";
 import { mergePostList } from "../../utils/pendingWrites";
@@ -46,9 +49,14 @@ const MyPostsPage = () => {
                 {loading ? (
                     <LoadingSpinner minHeight={140} />
                 ) : error ? (
-                    <div className="text-danger text-center py-5">에러 발생: {error.message}</div>
+                    <ErrorState error={error} onRetry={getMyPostList} />
                 ) : posts.length === 0 ? (
-                    <div className="text-center text-secondary py-5 fs-5">게시글이 없습니다.</div>
+                    <EmptyState
+                        icon="bi-pencil-square"
+                        title="작성한 여행지가 없습니다"
+                        description="다녀온 여행지의 이야기를 들려주세요."
+                        action={<StateViewLink to="/post/list" icon="bi-compass" primary>여행지 둘러보기</StateViewLink>}
+                    />
                 ) : (
                     <div className="d-flex flex-column gap-4">
                         {posts.map((post) => (

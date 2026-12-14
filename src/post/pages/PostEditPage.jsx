@@ -10,6 +10,10 @@ import {
 } from '../../constants/categoryRegion';
 import { trackPostUpdate, trackPostRemove } from '../../analytics/events';
 import { mergePost, getPendingPost, recordPostWrite, recordPostDelete } from '../../utils/pendingWrites';
+import { toastError } from '../../utils/errorMessage';
+import ErrorState from '../../components/state/ErrorState';
+import StateViewLink from '../../components/state/StateViewLink';
+import { ERROR_KIND } from '../../constants/errorMessages';
 
 const IMAGE_BASE_URL = process.env.REACT_APP_IMAGE_BASE_URL || '';
 
@@ -49,6 +53,8 @@ const PostEditPage = () => {
     const [newImageFiles, setNewImageFiles] = useState([]);
     const [newImagePreviews, setNewImagePreviews] = useState([]);
     const [uploading, setUploading] = useState(false);
+    // 수정할 글을 불러오지 못하면 빈 폼 대신 오류 화면을 보여 준다 (빈 값으로 저장되는 것을 막는다)
+    const [loadError, setLoadError] = useState(null);
     const { alert, showAlert } = useAlert(500);
 
     const applyPost = (postData) => {
@@ -64,12 +70,13 @@ const PostEditPage = () => {
     };
 
     const loadPost = async () => {
+        setLoadError(null);
         try {
             const { data } = await getPost(postId);
             // 방금 수정·삭제한 내용이 검색에 반영되기 전이면 기록으로 보여 준다. 삭제 기록이 이기면 없는 글로 본다
             const postData = mergePost(data.result);
             if (!postData) {
-                showAlert("게시글을 불러오지 못했습니다.", "danger");
+                setLoadError({ kind: ERROR_KIND.NOT_FOUND });
                 return;
             }
             applyPost(postData);
@@ -80,7 +87,7 @@ const PostEditPage = () => {
                 applyPost(pending);
                 return;
             }
-            showAlert("게시글을 불러오지 못했습니다.", "danger");
+            setLoadError({ error: err, kind: err.response?.status === 404 ? ERROR_KIND.NOT_FOUND : null });
         }
     };
 
@@ -95,8 +102,8 @@ const PostEditPage = () => {
             });
             showAlert("삭제 성공", "success");
             setTimeout(() => navigate('/post/list'), 500);
-        } catch {
-            showAlert("삭제 실패", "danger");
+        } catch (err) {
+            toastError(err, "게시글을 삭제하지 못했어요.");
         }
     };
 
@@ -160,8 +167,8 @@ const PostEditPage = () => {
             trackPostUpdate({ postId, category, region });
             showAlert("글 수정이 완료되었습니다.", "success");
             setTimeout(() => navigate(`/post/detail?postId=${postId}`, { replace: true }), 500);
-        } catch {
-            showAlert("글 수정에 실패하였습니다.", "danger");
+        } catch (err) {
+            toastError(err, "글을 수정하지 못했어요.");
         } finally {
             setUploading(false);
         }
@@ -205,6 +212,24 @@ const PostEditPage = () => {
             </div>
         </div>
     );
+
+    if (loadError) {
+        const notFound = loadError.kind === ERROR_KIND.NOT_FOUND;
+        return (
+            <div className="post-viewport">
+                <div className="container py-5 mt-5">
+                    <ErrorState
+                        error={loadError.error}
+                        kind={loadError.kind}
+                        title={notFound ? "게시글을 찾을 수 없어요" : "수정할 게시글을 불러오지 못했어요"}
+                        description={notFound ? "삭제되었거나 존재하지 않는 게시글이에요." : undefined}
+                        onRetry={notFound ? undefined : loadPost}
+                        action={<StateViewLink to="/post/list" icon="bi-list">목록으로</StateViewLink>}
+                    />
+                </div>
+            </div>
+        );
+    }
 
     return (
         <PostForm

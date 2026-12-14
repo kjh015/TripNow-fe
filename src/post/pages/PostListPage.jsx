@@ -6,7 +6,9 @@ import PostListCard from "../components/PostListCard";
 import useAlert from "../../hooks/useAlert";
 import usePostFeed from "../../hooks/usePostFeed";
 import { trackListItemClick } from "../../analytics/events";
-import { POST_FEED_PRELOAD_MARGIN, POST_LIST_MAX_RETRY } from "../../constants/post";
+import { POST_FEED_PRELOAD_MARGIN } from "../../constants/post";
+import ErrorState from "../../components/state/ErrorState";
+import EmptyState from "../../components/state/EmptyState";
 
 const PostListPage = () => {
   const { alert, showAlert } = useAlert(500);
@@ -30,7 +32,7 @@ const PostListPage = () => {
   const navigate = useNavigate();
   const isLoggedIn = !!localStorage.getItem('accessToken');
 
-  const { posts, loading, error, hasNext, retryCount, loadMore, retry } =
+  const { posts, loading, error, hasNext, loadMore, retry } =
     usePostFeed({ category, region, keyword, sort, direction });
   const sentinelRef = useRef(null);
 
@@ -63,15 +65,13 @@ const PostListPage = () => {
     navigate(`/post/list?${params.toString()}`);
   };
 
+  // 이미 읽어 둔 글이 있으면(추가 로드 실패) 목록 아래 한 줄로, 없으면 목록 자리에 크게 보여 준다
   const errorNotice = error && (
-    <div className="text-danger text-center py-5">
-      에러 발생: {error.message}<br />
-      {retryCount < POST_LIST_MAX_RETRY ? (
-        <span>잠시 후 자동으로 다시 시도합니다... ({retryCount + 1}/{POST_LIST_MAX_RETRY + 1})</span>
-      ) : (
-        <button className="btn btn-outline-danger mt-3" onClick={retry}>다시 시도</button>
-      )}
-    </div>
+    <ErrorState
+      error={error}
+      onRetry={retry}
+      size={posts.length > 0 ? "inline" : "section"}
+    />
   );
 
   return (
@@ -126,9 +126,11 @@ const PostListPage = () => {
             ))}
           </div>
         ) : !loading && !error ? (
-          <div className="text-center text-secondary py-5 fs-5">
-            게시글이 없습니다. 검색해주세요.
-          </div>
+          <EmptyState
+            icon="bi-search"
+            title="게시글이 없습니다"
+            description="다른 검색어나 카테고리·지역으로 다시 찾아보세요."
+          />
         ) : null}
 
         {errorNotice}

@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { getMyComments } from "../../api/commentApi";
 import { useNavigate } from "react-router-dom";
 import LoadingSpinner from "../../components/LoadingSpinner";
+import ErrorState from "../../components/state/ErrorState";
+import EmptyState from "../../components/state/EmptyState";
 
 const renderStarsStatic = (score = 0) => (
     <span>
@@ -16,14 +18,16 @@ const MyCommentsPage = () => {
     const nickname = localStorage.getItem("nickname");
     const [commentList, setCommentList] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
 
     const getCommentList = async () => {
         setLoading(true);
+        setError(null);
         try {
             const { data } = await getMyComments();
             setCommentList(data.result.content);
-        } catch {
-            // 에러 시 빈 목록 유지
+        } catch (err) {
+            setError(err);
         } finally {
             setLoading(false);
         }
@@ -49,7 +53,10 @@ const MyCommentsPage = () => {
                             </span>
                         </div>
                     </div>
-                    {commentList.length === 0 && <p className="text-muted">댓글이 없습니다.</p>}
+                    {error && <ErrorState error={error} onRetry={getCommentList} />}
+                    {!error && commentList.length === 0 && (
+                        <EmptyState icon="bi-chat-dots" title="작성한 댓글이 없습니다" description="여행지에 후기를 남겨 보세요." />
+                    )}
                     <div>
                         {commentList.map((c, idx) => (
                             <div key={idx} className="mainpage-card-hover card mb-3 border-0 shadow-sm rounded-3 position-relative"

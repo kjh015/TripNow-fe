@@ -4,6 +4,9 @@ import { useNavigate } from "react-router-dom";
 import { getMyLikes } from '../../api/likeApi';
 
 import LoadingSpinner from "../../components/LoadingSpinner";
+import ErrorState from "../../components/state/ErrorState";
+import EmptyState from "../../components/state/EmptyState";
+import StateViewLink from "../../components/state/StateViewLink";
 import useAlert from "../../hooks/useAlert";
 import PostListCard from "../components/PostListCard";
 
@@ -55,9 +58,14 @@ const FavoriteListPage = () => {
                 {loading ? (
                     <LoadingSpinner minHeight={140} />
                 ) : error ? (
-                    <div className="text-danger text-center py-5">에러 발생: {error.message}</div>
+                    <ErrorState error={error} onRetry={getFavoriteList} />
                 ) : posts.length === 0 ? (
-                    <div className="text-center text-secondary py-5 fs-5">게시글이 없습니다.</div>
+                    <EmptyState
+                        icon="bi-heart"
+                        title="찜한 여행지가 없습니다"
+                        description="마음에 드는 여행지를 찜하면 여기에 모아 둘게요."
+                        action={<StateViewLink to="/post/list" icon="bi-compass" primary>여행지 둘러보기</StateViewLink>}
+                    />
                 ) : (
                     <div className="d-flex flex-column gap-4">
                         {posts.map((post) => (

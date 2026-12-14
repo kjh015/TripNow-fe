@@ -6,6 +6,9 @@ import AdminPageHeader from '../../admin/AdminPageHeader';
 import AdminPagination from '../../admin/AdminPagination';
 import { genderLabels } from '../../constants/colorMaps';
 import { formatDate } from '../../utils/dateUtils';
+import { toastError } from '../../utils/errorMessage';
+import ErrorState from '../../components/state/ErrorState';
+import LoadingSpinner from '../../components/LoadingSpinner';
 
 const PAGE_SIZE = 10;
 
@@ -59,6 +62,7 @@ const MemberManagement = () => {
     const [memberList, setMemberList] = useState([]);
     const [totalElements, setTotalElements] = useState(0);
     const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(null);
     // 입력 중인 값(form)과 실제 조회에 쓰는 값(search)을 나눠, 페이지를 넘겨도 검색 버튼을 누른 조건이 유지되게 한다
     const [form, setForm] = useState(INITIAL_SEARCH);
     const [search, setSearch] = useState(INITIAL_SEARCH);
@@ -68,6 +72,7 @@ const MemberManagement = () => {
     const getMemberList = async (searchArg, pageArg) => {
         const requestId = ++latestRequest.current;
         setLoading(true);
+        setError(null);
         try {
             const { data } = await getAdminMembers({
                 ...toSearchParams(searchArg),
@@ -78,8 +83,9 @@ const MemberManagement = () => {
             if (requestId !== latestRequest.current) return;
             setMemberList(data.result.content);
             setTotalElements(data.result.totalElements);
-        } catch {
-            if (requestId === latestRequest.current) toast.error("회원 조회 오류");
+        } catch (error) {
+            // 목록 자리에 오류 화면을 띄우므로 toast는 따로 띄우지 않는다
+            if (requestId === latestRequest.current) setError(error);
         } finally {
             if (requestId === latestRequest.current) setLoading(false);
         }
@@ -91,7 +97,7 @@ const MemberManagement = () => {
             toast.success("관리자 권한이 부여되었습니다.");
             getMemberList(search, page);
         } catch (error) {
-            toast.error(error.response?.data?.message || "오류가 발생했습니다.");
+            toastError(error, "관리자 권한을 부여하지 못했어요.");
         }
     };
 
@@ -174,19 +180,26 @@ const MemberManagement = () => {
                     <tbody>
                         {loading && (
                             <tr>
-                                <td colSpan={8} className="text-center py-4">
-                                    <div className="spinner-border text-primary me-2" role="status"></div>로딩 중...
+                                <td colSpan={8} className="p-0">
+                                    <LoadingSpinner size="sm" text="회원 목록을 불러오는 중..." />
                                 </td>
                             </tr>
                         )}
-                        {!loading && memberList.length === 0 && (
+                        {!loading && error && (
+                            <tr>
+                                <td colSpan={8} className="p-0">
+                                    <ErrorState error={error} onRetry={() => getMemberList(search, page)} />
+                                </td>
+                            </tr>
+                        )}
+                        {!loading && !error && memberList.length === 0 && (
                             <tr>
                                 <td colSpan={8} className="text-center text-secondary py-4">
                                     회원 정보가 없습니다.
                                 </td>
                             </tr>
                         )}
-                        {!loading && memberList
+                        {!loading && !error && memberList
                             .filter(member => member.memberId !== 10)
                             .map((member, idx) => (
                                 <tr key={member.memberId}>

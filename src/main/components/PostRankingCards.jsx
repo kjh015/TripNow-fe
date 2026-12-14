@@ -1,7 +1,9 @@
 import React from 'react';
 import MainPageCard from './MainPageCard/MainPageCard';
 import { AnimatePresence, motion } from 'framer-motion';
-import LoadingSpinner from '../../components/LoadingSpinner';
+import PropTypes from 'prop-types';
+import RankingFallback from './RankingFallback';
+import { RANKING_STATUS } from '../../constants/ranking';
 
 
 
@@ -9,13 +11,21 @@ const mainCardHeight = 520;
 
 /**
  * 인기 게시글 랭킹 카드 (1~5위)
- * - 데이터가 없으면 로딩 애니메이션 표시
+ * - 데이터 대기·연결 실패·빈 결과는 RankingFallback이 처리
  * - 1개 이상이면 있는 만큼 1~5위 카드 정렬
  */
-const PostRankingCards = ({ top5Posts }) => {
-    // 데이터가 아직 없으면 로딩 화면
-    if (!top5Posts || top5Posts.length === 0) {
-        return <LoadingSpinner text="여행지 인기순위를 불러오는 중..." minHeight={mainCardHeight} />;
+const PostRankingCards = ({ top5Posts, status, onRetry }) => {
+    // 대기 중·연결 실패·빈 결과면 카드 대신 상태 화면
+    if (status !== RANKING_STATUS.READY || !top5Posts || top5Posts.length === 0) {
+        return (
+            <RankingFallback
+                status={status}
+                isEmpty={!top5Posts || top5Posts.length === 0}
+                onRetry={onRetry}
+                loadingText="여행지 인기순위를 불러오는 중..."
+                minHeight={mainCardHeight}
+            />
+        );
     }
 
     // 데이터 있을 때 카드 레이아웃 렌더링
@@ -87,6 +97,12 @@ const PostRankingCards = ({ top5Posts }) => {
             </div>
         </div>
     );
+};
+
+PostRankingCards.propTypes = {
+    top5Posts: PropTypes.arrayOf(PropTypes.object).isRequired,
+    status: PropTypes.oneOf(Object.values(RANKING_STATUS)).isRequired,
+    onRetry: PropTypes.func.isRequired,
 };
 
 export default PostRankingCards;
