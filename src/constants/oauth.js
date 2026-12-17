@@ -6,11 +6,11 @@ export const OAUTH2_PROVIDERS = {
 };
 
 export const OAUTH2_ERROR_MESSAGES = {
-    access_denied: '로그인 동의가 취소되었습니다.',
-    provider_server_error: '인증 서버와 통신 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.',
-    session_expired: '세션이 만료되었습니다. 다시 시도해주세요.',
-    authentication_failed: '인증에 실패했습니다. 다시 시도해주세요.',
-    system_error: '인증 처리 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.',
+    access_denied: '로그인 동의가 취소되었어요.',
+    provider_server_error: '인증 서버와 연결하지 못했어요. 잠시 후 다시 시도해 주세요.',
+    session_expired: '로그인 시간이 만료되었어요. 다시 시도해 주세요.',
+    authentication_failed: '인증에 실패했어요. 다시 시도해 주세요.',
+    system_error: '인증을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.',
 };
 
-export const OAUTH2_DEFAULT_ERROR_MESSAGE = '소셜 로그인 중 오류가 발생했습니다. 다시 시도해주세요.';
+export const OAUTH2_DEFAULT_ERROR_MESSAGE = '소셜 로그인에 실패했어요. 다시 시도해 주세요.';

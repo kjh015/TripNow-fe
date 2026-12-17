@@ -8,6 +8,7 @@ import { toast } from 'react-toastify';
 import useAlert from '../hooks/useAlert';
 import NavMenu from './NavMenu';
 import { clearPendingWrites } from "../utils/pendingWrites";
+import { toastError } from '../utils/errorMessage';
 
 const Navbar = () => {
   const [curUser, setCurUser] = useState('');
@@ -28,8 +29,8 @@ const Navbar = () => {
       toast.info("로그아웃 되었습니다.");
       handleClose();
       navigate("/");
-    } catch {
-      toast.error("로그아웃에 실패했습니다.");
+    } catch (err) {
+      toastError(err, "로그아웃에 실패했어요.");
     }
   };
 

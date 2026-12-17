@@ -5,13 +5,14 @@ import { trackLoginFail } from '../../analytics/events';
 import useAlert from '../../hooks/useAlert';
 import useLoginSuccess from '../../hooks/useLoginSuccess';
 import { OAUTH2_PROVIDERS } from '../../constants/oauth';
+import { getErrorMessage } from '../../utils/errorMessage';
 
 const SignInPage = () => {
     const [loginData, setLoginData] = useState({
         loginId: '',
         password: ''
     });
-    const { alert, showAlert } = useAlert();
+    const { alert, showAlert } = useAlert(4000); // 오류 문구를 읽을 시간을 준다
     const navigate = useNavigate();
     const { completeLogin } = useLoginSuccess();
 
@@ -28,7 +29,7 @@ const SignInPage = () => {
             await completeLogin(accessToken);
         } catch (error) {
             trackLoginFail();
-            showAlert(error.response?.data?.message || "에러가 발생했습니다.", "danger");
+            showAlert(getErrorMessage(error, "로그인에 실패했어요."), "danger");
         }
     };
 

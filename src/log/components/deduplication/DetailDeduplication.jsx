@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { getDedupRule, updateDedupRule, deleteDedupRule } from '../../../api/log/deduplicationApi';
 import DeduplicationRow from './DeduplicationRow';
+import { toastError } from '../../../utils/errorMessage';
 
 const initialRow = {
     conditions: [{ field: '', value: '', matchType: 'Exact' }],
@@ -36,8 +37,8 @@ const DetailDeduplication = ({ processId, id, onClose }) => {
             setRows(toUiRows(result.rules));
             setName(result.name);
             setActive(result.isActive);
-        } catch {
-            toast.error("중복 제거 정보를 불러오지 못했습니다.");
+        } catch (err) {
+            toastError(err, "중복 제거 정보를 불러오지 못했어요.");
         }
     };
 
@@ -64,8 +65,8 @@ const DetailDeduplication = ({ processId, id, onClose }) => {
             await updateDedupRule(id, { name, isActive: active, rules: toApiRules(rows) });
             toast.success('수정되었습니다.');
             setTimeout(() => onClose(true));
-        } catch {
-            toast.error('에러 발생');
+        } catch (err) {
+            toastError(err, '중복 제거 규칙을 수정하지 못했어요.');
         }
     };
 
@@ -74,8 +75,8 @@ const DetailDeduplication = ({ processId, id, onClose }) => {
             await deleteDedupRule(id);
             toast.success('삭제되었습니다.');
             setTimeout(() => onClose(true));
-        } catch {
-            toast.error('에러 발생');
+        } catch (err) {
+            toastError(err, '중복 제거 규칙을 삭제하지 못했어요.');
         }
     };
 

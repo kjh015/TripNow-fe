@@ -9,6 +9,11 @@ import useAlert from "../../hooks/useAlert";
 import PostContent from "../components/PostContent";
 import { trackFavoriteAdd, trackFavoriteRemove, trackDetailPageview, trackDetailExit } from "../../analytics/events";
 import { mergePost, getPendingPost } from "../../utils/pendingWrites";
+import { toastError } from '../../utils/errorMessage';
+import LoadingSpinner from "../../components/LoadingSpinner";
+import ErrorState from "../../components/state/ErrorState";
+import StateViewLink from "../../components/state/StateViewLink";
+import { ERROR_KIND } from "../../constants/errorMessages";
 
 const PostDetailPage = () => {
   const enterTime = useRef(Date.now());
@@ -24,6 +29,8 @@ const PostDetailPage = () => {
     updatedAt: '', starAvg: '', viewCount: '', likeCount: '', commentCount: ''
   });
   const [liked, setLiked] = useState(false);
+  // 게시글 본문 로드 상태. 실패하면 카드 대신 오류 화면을 보여 준다 (찜·댓글 실패는 toast)
+  const [loadState, setLoadState] = useState({ loading: true, error: null, notFound: false });
   const { alert, showAlert } = useAlert(2500);
 
   const goToList = () => {
@@ -51,7 +58,7 @@ const PostDetailPage = () => {
         showAlert("찜 목록에 추가되었습니다.", "success");
       }
     } catch (err) {
-      showAlert(err.response?.data?.message || "오류가 발생했습니다.", "danger");
+      toastError(err, "찜 상태를 바꾸지 못했어요.");
     }
   };
 
@@ -61,23 +68,25 @@ const PostDetailPage = () => {
       const { data } = await getMyLikes();
       const likes = data.result.content ?? [];
       setLiked(likes.some((p) => String(p.postId) === String(postId)));
-    } catch {
-      showAlert("오류가 발생했습니다.", "danger");
+    } catch (err) {
+      toastError(err, "찜 정보를 불러오지 못했어요.");
     }
   };
 
   const showPost = (loaded) => {
     titleRef.current = loaded.title;
     setPost({ ...loaded, images: loaded.images || [] });
+    setLoadState({ loading: false, error: null, notFound: false });
   };
 
   const loadPost = async () => {
+    setLoadState({ loading: true, error: null, notFound: false });
     try {
       const { data } = await getPost(postId);
       // 방금 수정·삭제한 내용이 검색에 반영되기 전이면 기록으로 보여 준다. 삭제 기록이 이기면 없는 글로 본다
       const merged = mergePost(data.result);
       if (!merged) {
-        showAlert("게시글을 불러오지 못했습니다.", "danger");
+        setLoadState({ loading: false, error: null, notFound: true });
         return;
       }
       showPost(merged);
@@ -88,7 +97,7 @@ const PostDetailPage = () => {
         showPost(pending);
         return;
       }
-      showAlert("게시글을 불러오지 못했습니다.", "danger");
+      setLoadState({ loading: false, error: err, notFound: err.response?.status === 404 });
     }
   };
 
@@ -141,24 +150,41 @@ const PostDetailPage = () => {
       )}
       <div className="post-viewport">
         <div className="container py-5 mt-5 post-detail-container">
-          <div className="post-detail-row">
-            <PostContent post={post} liked={liked} onLike={handleLike} nickname={nickname} />
-            <Card className="shadow-sm flex-fill post-detail-comment-card">
-              {post.postId && (
-                <Card.Body className="d-flex flex-column py-4 post-detail-comment-body">
-                  <CommentPage
-                    postId={post.postId}
-                    isLoggedIn={isLoggedIn}
-                    ratingAvg={post.starAvg}
-                    onStatsChange={handleCommentStatsChange}
-                    category={post.category}
-                    region={post.region}
-                    title={post.title}
-                  />
-                </Card.Body>
-              )}
-            </Card>
-          </div>
+          {loadState.loading ? (
+            <LoadingSpinner text="게시글을 불러오는 중..." minHeight={360} />
+          ) : loadState.notFound ? (
+            <ErrorState
+              kind={ERROR_KIND.NOT_FOUND}
+              title="게시글을 찾을 수 없어요"
+              description="삭제되었거나 존재하지 않는 게시글이에요."
+              action={<StateViewLink to="/post/list" icon="bi-list">목록으로</StateViewLink>}
+            />
+          ) : loadState.error ? (
+            <ErrorState
+              error={loadState.error}
+              onRetry={loadPost}
+              action={<StateViewLink to="/post/list" icon="bi-list">목록으로</StateViewLink>}
+            />
+          ) : (
+            <div className="post-detail-row">
+              <PostContent post={post} liked={liked} onLike={handleLike} nickname={nickname} />
+              <Card className="shadow-sm flex-fill post-detail-comment-card">
+                {post.postId && (
+                  <Card.Body className="d-flex flex-column py-4 post-detail-comment-body">
+                    <CommentPage
+                      postId={post.postId}
+                      isLoggedIn={isLoggedIn}
+                      ratingAvg={post.starAvg}
+                      onStatsChange={handleCommentStatsChange}
+                      category={post.category}
+                      region={post.region}
+                      title={post.title}
+                    />
+                  </Card.Body>
+                )}
+              </Card>
+            </div>
+          )}
         </div>
         <button
           onClick={goToList}

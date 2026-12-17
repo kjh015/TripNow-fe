@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { toast } from 'react-toastify';
 import { createFormatRule } from '../../../api/log/formatApi';
+import { toastError } from '../../../utils/errorMessage';
 
 const InputFormat = ({ onClose, processId }) => {
     const [defaultEntry, setDefaultEntry] = useState([{ key: '', value: '' }]);
@@ -40,8 +41,8 @@ const InputFormat = ({ onClose, processId }) => {
             await createFormatRule(processId, { name, isActive: active, defaultValues, fieldMappings });
             toast.success("포맷 추가 성공!");
             onClose();
-        } catch {
-            toast.error("포맷 추가 실패!");
+        } catch (err) {
+            toastError(err, "포맷을 추가하지 못했어요.");
         }
     };
 

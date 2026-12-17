@@ -6,18 +6,28 @@ import AdminPageHeader from '../../../admin/AdminPageHeader';
 import AdminPipelineNav from '../../../admin/AdminPipelineNav';
 import DetailFilter from './DetailFilter';
 import ConditionBuilder from './ConditionBuilder';
+import { toastError } from '../../../utils/errorMessage';
+import AdminTableStatusRow from '../../../admin/AdminTableStatusRow';
 
 const FilterManagement = ({ processId, processName, onMenuClick }) => {
     const [filterList, setFilterList] = useState([]);
     const [detailComp, setDetailComp] = useState(0);
     const [builderComp, setBuilderComp] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
 
     const getFilters = async () => {
+        setLoading(true);
         try {
             const { data } = await getFilterRules(processId, { size: 100 });
             setFilterList(data.result.content);
-        } catch {
-            // 에러 시 목록 유지
+            setError(null);
+        } catch (err) {
+            setError(err);
+            // 목록이 비어 있으면 표 자리에 오류 화면을 띄우고, 이미 보이는 목록이 있으면 그대로 두고 알리기만 한다
+            if (filterList.length > 0) toastError(err, "필터 목록을 불러오지 못했어요.");
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -43,11 +53,16 @@ const FilterManagement = ({ processId, processName, onMenuClick }) => {
                         </tr>
                     </thead>
                     <tbody>
-                        {filterList.length === 0 ? (
-                            <tr>
-                                <td colSpan="5" className="text-muted py-5">필터가 없습니다.</td>
-                            </tr>
-                        ) : filterList.map(filter => (
+                        <AdminTableStatusRow
+                            colSpan={5}
+                            isEmpty={filterList.length === 0}
+                            loading={loading}
+                            error={error}
+                            onRetry={getFilters}
+                            emptyText="필터가 없습니다."
+                            loadingText="필터 목록을 불러오는 중..."
+                        />
+                        {filterList.map(filter => (
                             <React.Fragment key={filter.filterRuleId}>
                                 <tr>
                                     <td>{filter.filterRuleId}</td>

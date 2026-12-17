@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { toast } from 'react-toastify';
 import { createLogProcess } from '../../../api/log/logProcessApi';
 import { LOG_PROCESS_NAME_GUIDE, isValidLogProcessName } from '../../../constants/logProcess';
+import { toastError } from '../../../utils/errorMessage';
 
 const InputProcess = ({ onClose }) => {
     const [name, setName] = useState("");
@@ -14,7 +15,7 @@ const InputProcess = ({ onClose }) => {
             toast.success("프로세스가 추가되었습니다!");
             onClose();
         } catch (err) {
-            toast.error(err.response?.data?.message || "프로세스 추가 실패");
+            toastError(err, "프로세스를 추가하지 못했어요.");
         }
     };
 

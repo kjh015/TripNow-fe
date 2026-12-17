@@ -5,6 +5,8 @@ import { oauth2Tokens } from '../../api/authApi';
 import { trackLoginFail } from '../../analytics/events';
 import useLoginSuccess from '../../hooks/useLoginSuccess';
 import { OAUTH2_ERROR_MESSAGES, OAUTH2_DEFAULT_ERROR_MESSAGE } from '../../constants/oauth';
+import { getErrorMessage } from '../../utils/errorMessage';
+import LoadingSpinner from '../../components/LoadingSpinner';
 
 /**
  * 소셜 로그인 콜백 페이지 (/oauth2/redirect)
@@ -43,7 +45,7 @@ const OAuth2RedirectPage = () => {
                 const accessToken = headers.authorization?.replace(/^Bearer\s+/i, '');
                 await completeLogin(accessToken);
             } catch (err) {
-                failToSignIn(err.response?.data?.message || OAUTH2_DEFAULT_ERROR_MESSAGE);
+                failToSignIn(getErrorMessage(err, OAUTH2_DEFAULT_ERROR_MESSAGE));
             }
         };
         exchangeCode();
@@ -52,8 +54,7 @@ const OAuth2RedirectPage = () => {
 
     return (
         <div className="min-vh-100 d-flex flex-column align-items-center justify-content-center sign-page-bg sign-page-bg-full">
-            <div className="spinner-border text-primary mb-3" role="status" />
-            <p className="text-muted">소셜 로그인 처리 중입니다...</p>
+            <LoadingSpinner text="소셜 로그인 처리 중이에요..." />
         </div>
     );
 };

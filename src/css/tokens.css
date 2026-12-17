@@ -64,4 +64,16 @@
   --danger-strong: #D23B5E;
   --admin-btn-shadow: 0 2px 10px rgba(40, 53, 147, 0.20);
   --admin-btn-shadow-hover: 0 4px 16px rgba(40, 53, 147, 0.30);
+
+  /* 상태 화면 (로딩·오류·빈 결과 — components/state, LoadingSpinner) */
+  --state-brand-bg: #EEF0FB;
+  --state-brand-fg: #5C6BC0;
+  --state-brand-ring: rgba(92, 107, 192, 0.18);
+  --state-warning-bg: #FFF3E6;
+  --state-warning-fg: #E07B39;
+  --state-warning-ring: rgba(224, 123, 57, 0.18);
+  --state-title-color: #2D3250;
+  --state-desc-color: #7A819E;
+  --state-page-bg: linear-gradient(180deg, #DDE4FC 0%, #ECEFFD 45%, #F5F6FF 100%);
+  --state-panel-shadow: 0 8px 32px rgba(60, 60, 100, 0.10);
 }

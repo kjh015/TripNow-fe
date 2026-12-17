@@ -4,6 +4,8 @@ import '@testing-library/jest-dom';
 import PostListPage from './PostListPage';
 import { getPostFeed } from '../../api/postSearchApi';
 import { recordPostWrite } from '../../utils/pendingWrites';
+import { trackError } from '../../analytics/events';
+import { POST_LIST_MAX_RETRY, POST_LIST_RETRY_DELAY_MS } from '../../constants/post';
 
 const DEFAULT_SEARCH = '?sort=modifiedDate&direction=desc';
 let mockSearch = DEFAULT_SEARCH;
@@ -111,14 +113,42 @@ describe('PostListPage', () => {
   it('추가 로드에 실패해도 읽어 둔 목록은 유지한다', async () => {
     getPostFeed
       .mockResolvedValueOnce(feed(['첫 글'], 'c1'))
-      .mockRejectedValueOnce(new Error('네트워크 오류'));
+      .mockRejectedValueOnce(Object.assign(new Error('Network Error'), { isAxiosError: true, code: 'ERR_NETWORK', request: {} }));
 
     renderPage();
     await screen.findByText('첫 글');
     await scrollToEnd();
 
-    expect(await screen.findByText(/네트워크 오류/)).toBeInTheDocument();
+    // 재시도가 남아 있으면 로딩으로 보여 준다. 원문 오류 메시지는 노출하지 않는다
+    expect(await screen.findByText('데이터를 불러오는 중...')).toBeInTheDocument();
+    expect(screen.queryByText(/Network Error/)).not.toBeInTheDocument();
     expect(screen.getByText('첫 글')).toBeInTheDocument();
+  });
+
+  it('자동 재시도 동안은 로딩만 보이고, 모두 실패하면 다시 시도 버튼을 보여 준다', async () => {
+    jest.useFakeTimers();
+    try {
+      const networkError = Object.assign(new Error('Network Error'), { isAxiosError: true, code: 'ERR_NETWORK', request: {} });
+      getPostFeed.mockRejectedValue(networkError);
+
+      renderPage();
+      // 재시도가 남아 있는 동안은 실패해도 첫 시도와 같은 로딩
+      for (let attempt = 1; attempt <= POST_LIST_MAX_RETRY; attempt += 1) {
+        await waitFor(() => expect(trackError).toHaveBeenCalledTimes(attempt));
+        expect(screen.getByText('데이터를 불러오는 중...')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /다시 시도/ })).not.toBeInTheDocument();
+        await act(async () => { jest.advanceTimersByTime(POST_LIST_RETRY_DELAY_MS); });
+      }
+
+      // 마지막 재시도까지 실패하면 오류 화면
+      await waitFor(() => expect(trackError).toHaveBeenCalledTimes(POST_LIST_MAX_RETRY + 1));
+      expect(await screen.findByText('서버와 연결할 수 없어요')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /다시 시도/ })).toBeEnabled();
+      expect(screen.queryByText('데이터를 불러오는 중...')).not.toBeInTheDocument();
+      expect(getPostFeed).toHaveBeenCalledTimes(POST_LIST_MAX_RETRY + 1);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('결과가 없으면 안내 문구를 보여 준다', async () => {

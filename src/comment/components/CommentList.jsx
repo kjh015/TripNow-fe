@@ -1,3 +1,5 @@
+import EmptyState from "../../components/state/EmptyState";
+
 
 // 별점만 보여주는 함수 (별 5개 중에 색상표시)
 const renderStarsStatic = (score = 0) => (
@@ -32,7 +34,9 @@ const CommentList = ({ comments = [], onRemoveComment, ratingAvg }) => {
                         </div>
                     </div>
                     {/* 실제 댓글 리스트 */}
-                    {comments.length === 0 && <p className="text-muted">댓글이 없습니다.</p>}
+                    {comments.length === 0 && (
+                        <EmptyState icon="bi-chat-dots" title="아직 댓글이 없습니다" description="첫 후기를 남겨 보세요." size="inline" />
+                    )}
                     <div>
                         {comments.map((c, idx) => (
                             <div key={idx} className="card mb-3 border-0 shadow-sm rounded-3 position-relative">
