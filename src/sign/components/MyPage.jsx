@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { formatDate } from '../../utils/dateUtils';
 import { genderLabels } from '../../constants/colorMaps';
 import { toast } from 'react-toastify';
+import { getErrorMessage, toastError } from '../../utils/errorMessage';
 
 const myPageImage = "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png";
 
@@ -33,8 +34,8 @@ const MyPage = () => {
       localStorage.removeItem('accessToken');
       localStorage.removeItem('nickname');
       toast.info("회원 탈퇴가 완료되었습니다.");
-    } catch {
-      toast.error("회원 탈퇴에 실패하였습니다.");
+    } catch (err) {
+      toastError(err, "회원 탈퇴에 실패했어요.");
     }
   };
 
@@ -42,8 +43,8 @@ const MyPage = () => {
     try {
       const { data } = await getMyProfile();
       setMember(data.result);
-    } catch {
-      showAlert("회원 정보 조회 실패", "danger");
+    } catch (err) {
+      showAlert(getErrorMessage(err, "회원 정보를 불러오지 못했어요."), "danger");
     }
   };
 

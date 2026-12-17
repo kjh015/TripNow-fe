@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { Modal } from 'react-bootstrap';
 import { getFormatRules } from '../../../api/log/formatApi';
 import { formatDate } from '../../../utils/dateUtils';
@@ -6,18 +6,31 @@ import AdminPageHeader from '../../../admin/AdminPageHeader';
 import AdminPipelineNav from '../../../admin/AdminPipelineNav';
 import InputFormat from './InputFormat';
 import DetailFormat from './DetailFormat';
+import { toastError } from '../../../utils/errorMessage';
+import AdminTableStatusRow from '../../../admin/AdminTableStatusRow';
 
 const FormatManagement = ({ processId, processName, onMenuClick }) => {
     const [formatList, setFormatList] = useState([]);
     const [inputComp, setInputComp] = useState(false);
     const [detailComp, setDetailComp] = useState(0);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    // 이미 보이는 목록이 있는지 (getFormats는 useCallback이라 state 대신 ref로 본다)
+    const hasListRef = useRef(false);
 
     const getFormats = useCallback(async () => {
+        setLoading(true);
         try {
             const { data } = await getFormatRules(processId, { size: 100 });
             setFormatList(data.result.content);
-        } catch {
-            // 에러 시 목록 유지
+            hasListRef.current = data.result.content.length > 0;
+            setError(null);
+        } catch (err) {
+            setError(err);
+            // 목록이 비어 있으면 표 자리에 오류 화면을 띄우고, 이미 보이는 목록이 있으면 그대로 두고 알리기만 한다
+            if (hasListRef.current) toastError(err, "포맷 목록을 불러오지 못했어요.");
+        } finally {
+            setLoading(false);
         }
     }, [processId]);
 
@@ -43,11 +56,15 @@ const FormatManagement = ({ processId, processName, onMenuClick }) => {
                         </tr>
                     </thead>
                     <tbody>
-                        {formatList.length === 0 &&
-                            <tr>
-                                <td colSpan={5} className="py-5 text-muted">포맷이 없습니다.</td>
-                            </tr>
-                        }
+                        <AdminTableStatusRow
+                            colSpan={5}
+                            isEmpty={formatList.length === 0}
+                            loading={loading}
+                            error={error}
+                            onRetry={getFormats}
+                            emptyText="포맷이 없습니다."
+                            loadingText="포맷 목록을 불러오는 중..."
+                        />
                         {formatList.map(format => (
                             <React.Fragment key={format.formatRuleId}>
                                 <tr>

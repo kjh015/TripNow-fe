@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { getFormatRule, updateFormatRule, deleteFormatRule } from '../../../api/log/formatApi';
+import { toastError } from '../../../utils/errorMessage';
 
 const
     DetailFormat = ({ onClose, formatId }) => {
@@ -33,8 +34,8 @@ const
                 setDefaultEntry(Object.entries(result.defaultValues || {}).map(([key, value]) => ({ key, value })));
                 setName(result.name);
                 setActive(result.isActive);
-            } catch {
-                toast.error("포맷 정보를 불러오지 못했습니다.");
+            } catch (err) {
+                toastError(err, "포맷 정보를 불러오지 못했어요.");
             }
         };
 
@@ -44,8 +45,8 @@ const
                 await deleteFormatRule(formatId);
                 toast.success("포맷 삭제 성공!");
                 onClose();
-            } catch {
-                toast.error("포맷 삭제 실패");
+            } catch (err) {
+                toastError(err, "포맷을 삭제하지 못했어요.");
             }
         };
 
@@ -67,8 +68,8 @@ const
                 await updateFormatRule(formatId, { name, isActive: active, defaultValues, fieldMappings });
                 toast.success("포맷 수정 성공!");
                 onClose();
-            } catch {
-                toast.error("포맷 수정 실패");
+            } catch (err) {
+                toastError(err, "포맷을 수정하지 못했어요.");
             }
         };
 

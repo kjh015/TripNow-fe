@@ -1,5 +1,8 @@
 import { Component } from 'react';
+import PropTypes from 'prop-types';
 import { trackError } from '../analytics/events';
+import StateView from './state/StateView';
+import { ERROR_KIND, ERROR_MESSAGES } from '../constants/errorMessages';
 
 class ErrorBoundary extends Component {
     constructor(props) {
@@ -18,28 +21,33 @@ class ErrorBoundary extends Component {
 
     render() {
         if (this.state.hasError) {
+            const preset = ERROR_MESSAGES[ERROR_KIND.UNKNOWN];
+            // Router 바깥이라 Link 대신 a 태그로 홈 이동 (전체 새로고침으로 앱 상태도 초기화)
             return (
-                <div
-                    className="min-vh-100 d-flex flex-column align-items-center justify-content-center text-center px-3"
-                    style={{ background: "linear-gradient(135deg, #fff5f5 0%, #fed7d7 100%)" }}
+                <StateView
+                    icon={preset.icon}
+                    title="화면을 표시하지 못했어요"
+                    description="예상치 못한 문제가 발생했어요. 새로고침하거나 홈으로 이동해 주세요."
+                    size="page"
+                    tone="warning"
                 >
-                    <i className="bi bi-exclamation-triangle-fill text-danger mb-4" style={{ fontSize: '5rem' }} />
-                    <h1 className="h2 fw-bold text-danger mb-3">오류가 발생했습니다</h1>
-                    <p className="text-muted mb-4">
-                        예상치 못한 오류가 발생했습니다. 페이지를 새로고침 해주세요.
-                    </p>
-                    <button
-                        className="btn btn-danger px-5 py-2 fw-bold rounded-pill shadow"
-                        onClick={() => window.location.reload()}
-                    >
+                    <button type="button" className="btn state-view-btn" onClick={() => window.location.reload()}>
                         <i className="bi bi-arrow-clockwise me-2" />
                         새로고침
                     </button>
-                </div>
+                    <a href="/" className="btn state-view-btn state-view-btn-secondary">
+                        <i className="bi bi-house-fill me-2" />
+                        홈으로
+                    </a>
+                </StateView>
             );
         }
         return this.props.children;
     }
 }
+
+ErrorBoundary.propTypes = {
+    children: PropTypes.node.isRequired,
+};
 
 export default ErrorBoundary;

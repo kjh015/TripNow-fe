@@ -5,19 +5,29 @@ import { formatDate } from '../../../utils/dateUtils';
 import AdminPageHeader from '../../../admin/AdminPageHeader';
 import InputProcess from './InputProcess';
 import EditProcess from './EditProcess';
+import { toastError } from '../../../utils/errorMessage';
+import AdminTableStatusRow from '../../../admin/AdminTableStatusRow';
 
 const ProcessManagement = ({ onSelectProcess, onMenuClick }) => {
     const [processList, setProcessList] = useState([]);
     const [showModal, setShowModal] = useState(false);
     const [selectedProcessId, setSelectedProcessId] = useState(null);
     const [editComp, setEditComp] = useState(0);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
 
     const getProcesses = async () => {
+        setLoading(true);
         try {
             const { data } = await getLogProcesses({ size: 100 });
             setProcessList(data.result.content);
-        } catch {
-            // 에러 시 목록 유지
+            setError(null);
+        } catch (err) {
+            setError(err);
+            // 목록이 비어 있으면 표 자리에 오류 화면을 띄우고, 이미 보이는 목록이 있으면 그대로 두고 알리기만 한다
+            if (processList.length > 0) toastError(err, "프로세스 목록을 불러오지 못했어요.");
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -51,11 +61,15 @@ const ProcessManagement = ({ onSelectProcess, onMenuClick }) => {
                         </tr>
                     </thead>
                     <tbody>
-                        {processList.length === 0 && (
-                            <tr>
-                                <td colSpan={5} className="py-5 text-muted">프로세스가 없습니다.</td>
-                            </tr>
-                        )}
+                        <AdminTableStatusRow
+                            colSpan={5}
+                            isEmpty={processList.length === 0}
+                            loading={loading}
+                            error={error}
+                            onRetry={getProcesses}
+                            emptyText="프로세스가 없습니다."
+                            loadingText="프로세스 목록을 불러오는 중..."
+                        />
                         {processList.map(process => (
                             <React.Fragment key={process.logProcessId}>
                                 <tr>

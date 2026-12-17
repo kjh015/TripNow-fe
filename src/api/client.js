@@ -1,12 +1,15 @@
 import axios from "axios";
 import { toast } from "react-toastify";
 import { clearPendingWrites } from "../utils/pendingWrites";
+import { toastError } from "../utils/errorMessage";
+import { API_TIMEOUT_MS } from "../constants/errorMessages";
 
 export const BASE_URL = process.env.REACT_APP_API_BASE_URL || "http://localhost:8000";
 
 const apiClient = axios.create({
   baseURL: BASE_URL,
   withCredentials: true,
+  timeout: API_TIMEOUT_MS,
 });
 
 // 요청 인터셉터: accessToken 자동 주입
@@ -56,7 +59,7 @@ apiClient.interceptors.response.use(
         const refreshRes = await axios.post(
           `${BASE_URL}/api/v1/auth/tokens/refresh`,
           {},
-          { withCredentials: true }
+          { withCredentials: true, timeout: API_TIMEOUT_MS }
         );
         accessToken = refreshRes.headers.authorization?.replace(/^Bearer\s+/i, "");
         localStorage.setItem("accessToken", accessToken);
@@ -67,7 +70,7 @@ apiClient.interceptors.response.use(
         // 서버 장애(5xx)·네트워크 실패는 토큰이 유효할 수 있으므로 로그아웃시키지 않는다
         const status = refreshError.response?.status;
         if (!status || status >= 500) {
-          toast.error("일시적인 오류가 발생했습니다. 잠시 후 다시 시도해주세요.");
+          toastError(refreshError);
           return Promise.reject(refreshError);
         }
         localStorage.removeItem("accessToken");

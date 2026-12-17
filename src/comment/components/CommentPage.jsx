@@ -4,6 +4,8 @@ import * as commentApi from "../../api/commentApi";
 import { useEffect, useState } from "react";
 import { trackCommentAdd, trackCommentRemove } from "../../analytics/events";
 import { mergeComments, recordCommentAdd, recordCommentRemove } from "../../utils/pendingWrites";
+import { toastError } from '../../utils/errorMessage';
+import ErrorState from '../../components/state/ErrorState';
 
 function ConfirmModal({ show, type = "danger", message, onConfirm, onCancel }) {
     if (!show) return null;
@@ -29,13 +31,17 @@ const CommentPage = ({ postId, isLoggedIn, ratingAvg, onStatsChange, category, r
     const [commentList, setCommentList] = useState([]);
     const [modal, setModal] = useState({ show: false, type: 'danger', message: '', onConfirm: null });
     const [alert, setAlert] = useState({ show: false, message: '', type: '' });
+    const [listError, setListError] = useState(null);
 
     const getCommentList = async () => {
+        setListError(null);
         try {
             const { data } = await commentApi.getCommentList(postId);
             // 방금 쓰거나 지운 댓글이 검색에 반영되기 전이면 기록으로 보여 준다
             setCommentList(mergeComments(postId, data.result.content));
-        } catch {}
+        } catch (err) {
+            setListError(err);
+        }
     };
 
     const removeComment = ({ commentId }) => {
@@ -55,8 +61,7 @@ const CommentPage = ({ postId, isLoggedIn, ratingAvg, onStatsChange, category, r
                     // 댓글 수·평균 별점은 응답 값으로 바로 반영 (검색엔진 반영을 기다리지 않음)
                     onStatsChange?.({ commentCount: data.result.commentCount, starAvg: data.result.starAvg });
                 } catch (err) {
-                    const message = err.response?.data?.message || "오류가 발생했습니다.";
-                    setAlert({ show: true, message, type: "danger" });
+                    toastError(err, "댓글을 삭제하지 못했어요.");
                 }
             }
         });
@@ -83,8 +88,7 @@ const CommentPage = ({ postId, isLoggedIn, ratingAvg, onStatsChange, category, r
             setAlert({ show: true, message: "댓글이 등록되었습니다.", type: "success" });
             onStatsChange?.({ commentCount: data.result.commentCount, starAvg: data.result.starAvg });
         } catch (err) {
-            const message = err.response?.data?.message || "오류가 발생했습니다.";
-            setAlert({ show: true, message, type: "danger" });
+            toastError(err, "댓글을 등록하지 못했어요.");
         }
     };
 
@@ -117,7 +121,11 @@ const CommentPage = ({ postId, isLoggedIn, ratingAvg, onStatsChange, category, r
                 }}
                 onCancel={() => setModal({ ...modal, show: false })}
             />
-            <CommentList comments={commentList} onRemoveComment={removeComment} ratingAvg={ratingAvg} />
+            {listError ? (
+                <ErrorState error={listError} onRetry={getCommentList} size="inline" title="댓글을 불러오지 못했어요" />
+            ) : (
+                <CommentList comments={commentList} onRemoveComment={removeComment} ratingAvg={ratingAvg} />
+            )}
             {isLoggedIn && <WriteComment onAddComment={addComment} />}
         </div>
     );

@@ -440,3 +440,223 @@
   display: inline-block;
   margin-right: 0.5rem;
 }
+
+/* ───────── 상태 화면: 오류·빈 결과 (components/state) ───────── */
+.state-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 1rem;
+  padding: 3rem 1.5rem;
+}
+
+.state-view-page {
+  min-height: 100vh;
+  padding: 4rem 1.5rem;
+  background: var(--state-page-bg);
+}
+
+/* inline은 표 셀·카드 안·메인 하위 섹션에 들어가므로 작은 카드처럼 보이게 하고 폭을 제한한다 */
+.state-view-inline {
+  flex-direction: row;
+  gap: 0.75rem;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--radius-card-sm);
+  background: var(--card-bg);
+  text-align: left;
+}
+
+.state-view-icon {
+  --state-fg: var(--state-brand-fg);
+  --state-bg: var(--state-brand-bg);
+  --state-ring: var(--state-brand-ring);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  font-size: 2.4rem;
+  color: var(--state-fg);
+  background: var(--state-bg);
+  box-shadow: 0 0 0 10px var(--state-ring);
+}
+
+.state-view-warning .state-view-icon {
+  --state-fg: var(--state-warning-fg);
+  --state-bg: var(--state-warning-bg);
+  --state-ring: var(--state-warning-ring);
+}
+
+.state-view-page .state-view-icon {
+  width: 120px;
+  height: 120px;
+  font-size: 3.2rem;
+  box-shadow: 0 0 0 14px var(--state-ring), var(--state-panel-shadow);
+}
+
+.state-view-inline .state-view-icon {
+  width: 40px;
+  height: 40px;
+  font-size: 1.1rem;
+  box-shadow: none;
+}
+
+.state-view-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--state-title-color);
+}
+
+.state-view-page .state-view-title {
+  font-size: 1.6rem;
+}
+
+.state-view-inline .state-view-title {
+  font-size: 0.95rem;
+}
+
+.state-view-desc {
+  margin: 0.35rem 0 0;
+  font-size: 0.95rem;
+  color: var(--state-desc-color);
+  word-break: keep-all;
+}
+
+.state-view-inline .state-view-desc {
+  margin-top: 0.1rem;
+  font-size: 0.85rem;
+}
+
+.state-view-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.state-view-inline .state-view-actions {
+  margin: 0 0 0 auto;
+}
+
+.state-view-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.55rem 1.4rem;
+  border: none;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  color: var(--card-bg);
+  background: var(--brand-gradient);
+  box-shadow: var(--admin-btn-shadow);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.state-view-btn:hover,
+.state-view-btn:focus-visible {
+  color: var(--card-bg);
+  transform: translateY(-1px);
+  box-shadow: var(--admin-btn-shadow-hover);
+}
+
+.state-view-btn:disabled {
+  color: var(--card-bg);
+  background: var(--brand-gradient);
+  opacity: 0.7;
+}
+
+.state-view-btn-secondary,
+.state-view-btn-secondary:hover,
+.state-view-btn-secondary:focus-visible {
+  color: var(--state-brand-fg);
+  background: var(--card-bg);
+  box-shadow: inset 0 0 0 1px var(--admin-border);
+}
+
+.state-view-inline .state-view-btn {
+  padding: 0.35rem 1rem;
+  font-size: 0.85rem;
+}
+
+.state-view-eyebrow {
+  margin: 0 0 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--state-brand-fg);
+}
+
+.state-view-page .state-view-eyebrow {
+  font-size: 1rem;
+}
+
+/* ───────── 로딩 표시 (components/LoadingSpinner) ───────── */
+.loading-spinner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.loading-spinner-visual {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: var(--state-brand-bg);
+}
+
+.loading-spinner-ring {
+  position: absolute;
+  inset: -6px;
+  border: 4px solid var(--state-brand-ring);
+  border-top-color: var(--state-brand-fg);
+  border-radius: 50%;
+  animation: loading-spinner-rotate 0.9s linear infinite;
+}
+
+.loading-spinner-icon {
+  font-size: 2.4rem;
+  color: var(--state-brand-fg);
+}
+
+.loading-spinner-text {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--state-desc-color);
+}
+
+.loading-spinner-sm {
+  flex-direction: row;
+  gap: 0.6rem;
+  padding: 2.5rem 1rem;
+}
+
+.loading-spinner-sm .loading-spinner-ring {
+  position: static;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-width: 3px;
+}
+
+@keyframes loading-spinner-rotate {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-spinner-ring {
+    animation-duration: 2.4s;
+  }
+}

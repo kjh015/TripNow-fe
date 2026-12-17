@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { formatDate } from '../../../utils/dateUtils';
 import LogDetail from './LogDetail';
+import AdminTableStatusRow from '../../../admin/AdminTableStatusRow';
 
 /** 최대 5개의 페이지 번호를 현재 페이지 중심으로 보여주는 페이지네이션 (page는 0부터) */
 const LogPagination = ({ page, totalPages, onChange }) => {
@@ -38,6 +39,7 @@ const LogTable = ({
     title, data, expandedRowId, setExpandedRowId,
     sortConfig, setSortConfig, columns, color, details,
     page, totalPages, onPageChange,
+    loading = false, error = null, onRetry = undefined,
 }) => {
     const handleSort = (key) => {
         const newConfig = sortConfig.key === key
@@ -80,7 +82,15 @@ const LogTable = ({
                     </thead>
                     <tbody className="text-center">
                         {data.length === 0 ? (
-                            <tr><td colSpan={columns.length} className="text-muted">데이터가 없습니다.</td></tr>
+                            <AdminTableStatusRow
+                                colSpan={columns.length}
+                                isEmpty
+                                loading={loading}
+                                error={error}
+                                onRetry={onRetry}
+                                emptyText="기록이 없습니다."
+                                loadingText={`${title} 기록을 불러오는 중...`}
+                            />
                         ) : (
                             data.flatMap(row => [
                                 <tr key={row.historyId} className="log-table-row-clickable" onClick={() => setExpandedRowId(expandedRowId === row.historyId ? null : row.historyId)}>
@@ -133,6 +143,10 @@ LogTable.propTypes = {
     details: PropTypes.object,
     page: PropTypes.number.isRequired,
     totalPages: PropTypes.number.isRequired,
+    /** 기록이 없을 때 표 자리에 보여 줄 로드 상태 */
+    loading: PropTypes.bool,
+    error: PropTypes.object,
+    onRetry: PropTypes.func,
     onPageChange: PropTypes.func.isRequired,
 };
 

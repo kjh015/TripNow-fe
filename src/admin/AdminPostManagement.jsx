@@ -12,6 +12,9 @@ import { categoryColors, regionColors } from "../constants/colorMaps";
 import { formatDate } from "../utils/dateUtils";
 import AdminPageHeader from "./AdminPageHeader";
 import AdminPagination from "./AdminPagination";
+import { toastError } from '../utils/errorMessage';
+import ErrorState from '../components/state/ErrorState';
+import LoadingSpinner from '../components/LoadingSpinner';
 
 const PAGE_SIZE = 10;
 const IMAGE_BASE_URL = process.env.REACT_APP_IMAGE_BASE_URL || "";
@@ -82,8 +85,8 @@ const AdminPostManagement = () => {
         try {
             const { data } = await getAdminPost(postId);
             setDetail({ loading: false, data: data.result });
-        } catch {
-            toast.error("게시글 상세 조회에 실패했습니다.");
+        } catch (err) {
+            toastError(err, "게시글 상세 정보를 불러오지 못했어요.");
             setDetail(null);
         }
     };
@@ -93,8 +96,8 @@ const AdminPostManagement = () => {
             await restoreAdminPost(postId);
             toast.success("게시글을 복구했습니다.");
             loadPosts(filterKey, page);
-        } catch {
-            toast.error("게시글 복구에 실패했습니다.");
+        } catch (err) {
+            toastError(err, "게시글을 복구하지 못했어요.");
         }
     };
 
@@ -109,8 +112,8 @@ const AdminPostManagement = () => {
                 toast.success("게시글을 삭제했습니다.");
             }
             loadPosts(filterKey, page);
-        } catch {
-            toast.error(type === "permanent" ? "영구 삭제에 실패했습니다." : "삭제에 실패했습니다.");
+        } catch (err) {
+            toastError(err, type === "permanent" ? "영구 삭제하지 못했어요." : "삭제하지 못했어요.");
         } finally {
             setConfirm(null);
         }
@@ -133,8 +136,8 @@ const AdminPostManagement = () => {
                 totalElements: data.result.totalElements,
                 loading: false,
             });
-        } catch {
-            toast.error("댓글 조회에 실패했습니다.");
+        } catch (err) {
+            toastError(err, "댓글을 불러오지 못했어요.");
             setComments(null);
         }
     };
@@ -144,8 +147,8 @@ const AdminPostManagement = () => {
             await deleteAdminComment(commentId);
             toast.success("댓글을 삭제했습니다.");
             loadComments(comments.post, comments.page);
-        } catch {
-            toast.error("댓글 삭제에 실패했습니다.");
+        } catch (err) {
+            toastError(err, "댓글을 삭제하지 못했어요.");
         }
     };
 
@@ -154,8 +157,8 @@ const AdminPostManagement = () => {
             await restoreAdminComment(commentId);
             toast.success("댓글을 복구했습니다.");
             loadComments(comments.post, comments.page);
-        } catch {
-            toast.error("댓글 복구에 실패했습니다.");
+        } catch (err) {
+            toastError(err, "댓글을 복구하지 못했어요.");
         }
     };
 
@@ -211,9 +214,7 @@ const AdminPostManagement = () => {
                         </div>
                         <div className="modal-body">
                             {detail.loading || !post ? (
-                                <div className="text-center py-5 fs-5">
-                                    <div className="spinner-border text-primary me-2" role="status"></div>로딩 중...
-                                </div>
+                                <LoadingSpinner size="sm" text="게시글을 불러오는 중..." />
                             ) : (
                                 <>
                                     <div className="d-flex align-items-center flex-wrap gap-2 mb-2">
@@ -279,9 +280,7 @@ const AdminPostManagement = () => {
                     </div>
                     <div className="modal-body">
                         {comments.loading ? (
-                            <div className="text-center py-5 fs-5">
-                                <div className="spinner-border text-primary me-2" role="status"></div>로딩 중...
-                            </div>
+                            <LoadingSpinner size="sm" text="댓글을 불러오는 중..." />
                         ) : comments.list.length === 0 ? (
                             <div className="text-center text-secondary py-5">댓글이 없습니다.</div>
                         ) : (
@@ -373,13 +372,15 @@ const AdminPostManagement = () => {
                             <tbody>
                                 {loading ? (
                                     <tr>
-                                        <td colSpan={10} className="text-center py-5">
-                                            <div className="spinner-border text-primary me-2" role="status"></div>로딩 중...
+                                        <td colSpan={10} className="p-0">
+                                            <LoadingSpinner size="sm" text="게시글 목록을 불러오는 중..." />
                                         </td>
                                     </tr>
                                 ) : error ? (
                                     <tr>
-                                        <td colSpan={10} className="text-center text-danger py-5">에러 발생: {error.message}</td>
+                                        <td colSpan={10} className="p-0">
+                                            <ErrorState error={error} onRetry={() => loadPosts(filterKey, page)} />
+                                        </td>
                                     </tr>
                                 ) : posts.length === 0 ? (
                                     <tr>

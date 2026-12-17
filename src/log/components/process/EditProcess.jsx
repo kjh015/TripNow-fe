@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { toast } from 'react-toastify';
 import { updateLogProcess, deleteLogProcess } from '../../../api/log/logProcessApi';
 import { LOG_PROCESS_NAME_GUIDE, isValidLogProcessName } from '../../../constants/logProcess';
+import { toastError } from '../../../utils/errorMessage';
 
 const EditProcess = ({ onClose, processId, _name }) => {
     const [name, setName] = useState(_name);
@@ -14,7 +15,7 @@ const EditProcess = ({ onClose, processId, _name }) => {
             toast.success("수정 성공!");
             onClose();
         } catch (err) {
-            toast.error(err.response?.data?.message || "프로세스 수정 실패!");
+            toastError(err, "프로세스를 수정하지 못했어요.");
         }
     };
 
@@ -23,8 +24,8 @@ const EditProcess = ({ onClose, processId, _name }) => {
             await deleteLogProcess(processId);
             toast.success("삭제 성공!");
             onClose();
-        } catch {
-            toast.error("삭제 실패!");
+        } catch (err) {
+            toastError(err, "프로세스를 삭제하지 못했어요.");
         }
     };
 

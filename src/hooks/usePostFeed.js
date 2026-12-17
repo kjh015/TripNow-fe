@@ -25,6 +25,8 @@ const canInsertCreated = ({ keyword, sort, direction }) =>
 /**
  * 게시글 목록을 cursor 방식으로 이어서 읽는다.
  * 검색 조건이 바뀌면 처음부터 다시 읽고, 실패하면 자동으로 재시도한다.
+ * 자동 재시도가 남아 있는 동안은 실패해도 loading으로 본다. 사용자에게는 첫 시도와 같은 로딩 스피너만 보이고,
+ * 재시도를 모두 실패한 뒤에야 error가 채워진다.
  */
 const usePostFeed = ({ category, region, keyword, sort, direction }) => {
   const [posts, setPosts] = useState([]);
@@ -98,7 +100,17 @@ const usePostFeed = ({ category, region, keyword, sort, direction }) => {
     load();
   }, [load]);
 
-  return { posts, loading, error, hasNext, retryCount, loadMore, retry };
+  // 인터넷이 다시 연결되면 실패한 목록을 바로 다시 읽는다
+  useEffect(() => {
+    if (!error) return undefined;
+    window.addEventListener('online', retry);
+    return () => window.removeEventListener('online', retry);
+  }, [error, retry]);
+
+  // 자동 재시도를 기다리는 구간. 화면에는 오류 대신 첫 시도와 같은 로딩을 보여 준다
+  const retryPending = !!error && retryCount < POST_LIST_MAX_RETRY;
+
+  return { posts, loading: loading || retryPending, error: retryPending ? null : error, hasNext, loadMore, retry };
 };
 
 export default usePostFeed;

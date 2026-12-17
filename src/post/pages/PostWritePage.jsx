@@ -6,6 +6,7 @@ import PostForm from '../components/PostForm';
 import { CATEGORY_LABEL_TO_CODE, REGION_LABEL_TO_CODE } from '../../constants/categoryRegion';
 import { trackPostAdd } from '../../analytics/events';
 import { recordPostWrite } from '../../utils/pendingWrites';
+import { toastError } from '../../utils/errorMessage';
 
 const buildSafeFileName = (originalName) => {
     const ext = originalName.includes('.') ? originalName.split('.').pop().toLowerCase() : 'jpg';
@@ -98,8 +99,8 @@ const PostWritePage = () => {
             recordPostWrite(result, { created: true });
             showAlert("글 작성이 완료되었습니다.", "success");
             setTimeout(() => navigate(`/post/detail?postId=${result.postId}`, { replace: true }), 500);
-        } catch {
-            showAlert("글 작성에 실패하였습니다.", "danger");
+        } catch (err) {
+            toastError(err, "글을 작성하지 못했어요.");
         } finally {
             setUploading(false);
         }
