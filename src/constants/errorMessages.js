@@ -12,6 +12,14 @@ export const ERROR_KIND = {
 // API 요청 제한 시간. 서버가 연결만 잡고 응답하지 않을 때 로딩이 끝나지 않는 것을 막는다
 export const API_TIMEOUT_MS = 15000;
 
+// 조회(GET) 요청이 일시적인 서버 오류로 실패했을 때 다시 보내기 전에 기다리는 시간.
+// 오래 쓰지 않은 서비스는 첫 요청에서 메모리를 스왑에서 다시 읽느라 하위 호출 제한 시간을 넘길 수 있다(503). 잠시 뒤 한 번 더 보내면 대부분 성공한다
+export const GET_RETRY_DELAY_MS = 1000;
+
+// 조회 요청을 한 번 다시 보낼 응답 코드. 게이트웨이·web-api가 하위 서비스에 닿지 못했다는 뜻이라 같은 요청이 다음에는 성공할 수 있다.
+// 500은 서버 코드 오류일 가능성이 커서 다시 보내도 같은 결과라 넣지 않는다
+export const GET_RETRY_STATUSES = [502, 503, 504];
+
 // 오류 종류별 아이콘(bootstrap-icons)과 문구. 제목·아이콘은 ErrorState에서, 설명은 toast·알림에서도 쓴다
 export const ERROR_MESSAGES = {
   [ERROR_KIND.NETWORK]: {
